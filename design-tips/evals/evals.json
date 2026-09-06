@@ -1,0 +1,47 @@
+{
+  "skill_name": "design-tips",
+  "evals": [
+    {
+      "id": 0,
+      "eval_name": "webinar-landing-page",
+      "prompt": "Build a simple, single-file HTML landing page for a webinar registration. It needs a headline, a short host bio, the date/time/logistics, and a signup call-to-action button. Keep it clean and modern — no framework needed, just HTML/CSS.",
+      "expected_output": "A single HTML file with the content organized into clear, visually distinct sections (headline, host, logistics, CTA) in that reading order, consistent spacing between sections, a readable body-text measure, and a heading hierarchy with deliberate size/weight contrast.",
+      "files": [],
+      "assertions": [
+        "Content is grouped into distinct visual sections for headline, host bio, logistics, and CTA (not one undifferentiated block of text)",
+        "Sections appear in a sensible reading order: headline before details before CTA",
+        "Spacing between major sections is consistent (uses a repeated spacing scale rather than ad hoc arbitrary values)",
+        "Body paragraph text is set at a readable measure (roughly 8-12 words per line at typical viewport width), not full-bleed edge-to-edge text",
+        "Heading and body text show a deliberate size and/or weight contrast rather than being visually similar",
+        "The CTA button is visually distinguished with clear contrast from its surroundings"
+      ]
+    },
+    {
+      "id": 1,
+      "eval_name": "pricing-card-cleanup",
+      "prompt": "Here's a pricing card component I put together but it feels off somehow, not sure exactly why. Can you clean it up?",
+      "expected_output": "Identifies and fixes the planted contrast/spacing issues: low-contrast plan-name text, icon stroke weight mismatched with the bold feature text next to it, adjacent (rather than skip-one) font-weight pairing, and uneven badge padding — without being told what's wrong up front.",
+      "files": ["evals/files/pricing-card.html"],
+      "assertions": [
+        "Identifies or fixes the low-contrast '.plan-name' text color (#999999 on white, ~2.85:1) to meet at least 4.5:1 contrast",
+        "Identifies or fixes the mismatch between the thin icon stroke-width and the bold (700) feature text next to it",
+        "Identifies or fixes the adjacent font-weight pairing (400 body vs 500 headings) by skipping to a semibold/bold weight instead",
+        "Identifies or fixes the uneven badge padding (8px/3px/2px/10px) to be equal on all sides",
+        "Does not just add generic visual polish (shadows, gradients, animations) without addressing the underlying structural issues above"
+      ]
+    },
+    {
+      "id": 2,
+      "eval_name": "blog-intro-readability",
+      "prompt": "Write a short 3-paragraph blog post intro section as a standalone HTML snippet, with a heading and body text, styled to be easy to read.",
+      "expected_output": "A heading plus 3 paragraphs where the body text column width is constrained to a readable line length rather than stretching full-width, using left-aligned (not justified) text, with reasonable paragraph-length variation.",
+      "files": [],
+      "assertions": [
+        "Body text has a max-width or column constraint that keeps line length in a readable range (roughly 8-12 words per line), rather than stretching to the full container/viewport width",
+        "Text alignment is left-aligned, not justified",
+        "The three paragraphs are not all identical/uniform in length (some sentence/paragraph length variation is present)",
+        "A clear heading is present with visible size/weight contrast versus the body text"
+      ]
+    }
+  ]
+}
