@@ -1,0 +1,10 @@
+{
+  "name": "gnome-hig",
+  "description": "Apply the GNOME Human Interface Guidelines (GNOME HIG / libadwaita design language) to web apps, mockups, or native GTK4/libadwaita UI.",
+  "version": "1.0.0",
+  "author": {
+    "name": "Augusto Marques"
+  },
+  "license": "MIT",
+  "homepage": "https://github.com/augustofmarques/agent-skills/tree/main/gnome-hig"
+}

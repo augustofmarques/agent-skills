@@ -1,0 +1,30 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "augustofmarques-skills",
+  "description": "Augusto Marques's personal collection of Claude Code skills.",
+  "owner": {
+    "name": "Augusto Marques"
+  },
+  "plugins": [
+    {
+      "name": "design-tips",
+      "description": "Apply Laurent Baumann's four fundamentals of visual design (Structure, Spacing, Rhythm, Contrast) whenever creating or reviewing a UI, webpage, artifact, or mockup.",
+      "author": {
+        "name": "Augusto Marques"
+      },
+      "source": "./design-tips",
+      "category": "design",
+      "homepage": "https://github.com/augustofmarques/agent-skills/tree/main/design-tips"
+    },
+    {
+      "name": "gnome-hig",
+      "description": "Apply the GNOME Human Interface Guidelines (GNOME HIG / libadwaita design language) to web apps, mockups, or native GTK4/libadwaita UI.",
+      "author": {
+        "name": "Augusto Marques"
+      },
+      "source": "./gnome-hig",
+      "category": "design",
+      "homepage": "https://github.com/augustofmarques/agent-skills/tree/main/gnome-hig"
+    }
+  ]
+}

@@ -22,18 +22,24 @@ The skill is explicit about where it's extrapolating beyond the documented HIG (
 
 ## Install
 
-Drop the `gnome-hig/` folder into a skills directory Claude Code scans:
+This skill now lives in the [agent-skills](https://github.com/augustofmarques/agent-skills) monorepo as an installable plugin. As a plugin:
+
+```
+/plugin marketplace add augustofmarques/agent-skills
+/plugin install gnome-hig@augustofmarques-skills
+```
+
+Or copy the skill folder manually:
 
 ```bash
-git clone https://github.com/augustofmarques/gnome-hig-skill.git ~/.claude/skills/gnome-hig
+git clone https://github.com/augustofmarques/agent-skills.git
+cp -r agent-skills/gnome-hig/skills/gnome-hig ~/.claude/skills/
 ```
 
 - **Personal skill** (available in every project): `~/.claude/skills/gnome-hig/`
 - **Project skill** (available only in one repo, shareable with a team via git): `.claude/skills/gnome-hig/` inside that repo
 
-After adding it, run `/reload-plugins` in Claude Code (or restart the session) so it gets indexed.
-
-A packaged `.skill` file (a zip with the same contents) is also available under [Releases](../../releases) for tools that expect that format.
+After adding it manually, run `/reload-plugins` in Claude Code (or restart the session) so it gets indexed.
 
 ## Sources
 
