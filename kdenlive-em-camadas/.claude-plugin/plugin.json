@@ -1,7 +1,7 @@
 {
   "name": "kdenlive-em-camadas",
   "description": "Make a video as a Kdenlive project in loose, editable layers (named tracks, titles whose words can still be changed, fades, guides), plus a finished MP4 when wanted.",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "author": {
     "name": "Augusto Marques"
   },

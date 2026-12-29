@@ -8,7 +8,7 @@ be installed and updated with one command instead of a manual copy.
 
 - **[design-tips](./design-tips)** — applies Laurent Baumann's four fundamentals of visual design (Structure, Spacing, Rhythm, Contrast) whenever creating or reviewing a UI, webpage, artifact, or mockup.
 - **[gnome-hig](./gnome-hig)** — applies the GNOME Human Interface Guidelines (GNOME HIG / libadwaita design language) to web apps, mockups, or native GTK4/libadwaita UI. (Previously its own repo, [gnome-hig-skill](https://github.com/augustofmarques/gnome-hig-skill); history preserved here.)
-- **[kdenlive-em-camadas](./kdenlive-em-camadas)** — makes a video as a [Kdenlive](https://kdenlive.org) project in loose, editable layers (named tracks, titles whose words can still be changed, fades, guides), plus a finished MP4 when wanted. Needs Python 3 and `ffmpeg`; `melt` for previews and rendering.
+- **[kdenlive-em-camadas](./kdenlive-em-camadas)** — makes a video as a [Kdenlive](https://kdenlive.org) project in loose, editable layers (named tracks, titles whose words can still be changed, fades, guides), plus a finished MP4 when wanted. Needs Python 3, plus `ffmpeg` and `melt` from the system or from Kdenlive's Flatpak.
 
 ## Install (recommended): as a plugin
 

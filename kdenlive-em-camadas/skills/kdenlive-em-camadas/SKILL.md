@@ -23,6 +23,12 @@ The point is that whoever asked can go on alone: every sentence, scene, voice an
 3. **Write one program that makes the project** from the script, with `Project`, `text`, `rect`, `media`, `put`, `guide` and `write`. When the user asks for a change, change the script and run it again. Once they have edited the project themselves, do not write over it: give the new one another name.
 4. **Look at it** (below), correct, and only then deliver.
 
+## The programs it needs
+
+`kdenlive.py` uses the system's `ffmpeg`, `ffprobe` and `melt` and, where they are missing, those inside the Flatpak of Kdenlive (`org.kde.kdenlive`): do not install anything before trying. For commands of your own use `python3 scripts/kdenlive.py run ffmpeg …` (or `ffprobe`, `melt`), which finds them in the same way. Pillow is only for `film`, for measuring words by the font's `file`, and for the sheet of photographs.
+
+Letters weigh 400 (normal) to 700 (bold). Kdenlive 23.08 and older, such as that of Ubuntu 24.04, count on another scale: for them, and for photographs made with them, `Project(..., qt5=True)`. Write the project for the version of whoever will open it; `check` says when it does not match the Kdenlive of this computer.
+
 ## What makes it good to edit
 
 - Text that may change is a title, never painted into a picture. One title for each thing that comes and goes on its own; the same words must not be repeated in two titles that have to agree.
@@ -40,7 +46,7 @@ The point is that whoever asked can go on alone: every sentence, scene, voice an
 - 1920×1080. 60 frames a second for games, 30 for the rest. Pixel art is enlarged with `flags=neighbor` by a whole number.
 - Text at least 32 px high, 48 for what must be read; keep 40 px from the edges.
 - A font that the user may not have goes in `fonte/`, if its licence lets it. Without it Kdenlive uses another and the lines fall out of place. For centred or right-aligned words give `text` the font's `file`, and it measures them.
-- Sound: 48 kHz, the voice about 12 dB over the music, the whole near −16 LUFS with the peak under −1 dB (`ffmpeg -hide_banner -nostats -i x -af ebur128=peak=true:framelog=quiet -f null -`). To lower the music while someone speaks, give `level` as a list of points.
+- Sound: 48 kHz, the voice about 12 dB over the music, the whole near −16 LUFS with the peak under −1 dB (`python3 scripts/kdenlive.py run ffmpeg -hide_banner -nostats -i x -af ebur128=peak=true:framelog=quiet -f null -`). To lower the music while someone speaks, give `level` as a list of points.
 - Music, images and brands of others: use them if the user asks, and say once that YouTube may claim or block the video.
 
 ## Music
@@ -57,11 +63,11 @@ Use the voice tool that the session has. If there is none and the user wants a v
 python3 scripts/kdenlive.py check FOLDER/NAME.kdenlive --frames 90 600 1500 --out FOTOS --window
 ```
 
-It lists missing files, absolute paths and fonts; photographs those frames through `melt`, the engine of Kdenlive, and puts them all in one sheet; and with `--window` opens a copy in Kdenlive itself, on a hidden screen, and photographs the window (Debian/Ubuntu: `apt-get install melt kdenlive xvfb xdotool imagemagick`). Keep FOTOS outside the folder that is delivered. Look at one frame of every kind of part, and at one in the middle of each fade. In the window, look for every track and clip: what Kdenlive did not understand is simply not there. A photograph that says INVALID had no display.
+It lists missing files, absolute paths and fonts; photographs those frames through `melt`, the engine of Kdenlive, and puts them all in one sheet; and with `--window` opens a copy in Kdenlive itself, on a hidden screen, and photographs the window (Debian/Ubuntu: `apt-get install melt kdenlive xvfb xdotool imagemagick`). With only the Flatpak there is no photograph of the window: Kdenlive opens the project without a screen and says whether it finds an error, but it accepts even an empty timeline, so look harder at the frames, and say that the window was not seen. Keep FOTOS outside the folder that is delivered. Look at one frame of every kind of part, and at one in the middle of each fade. In the window, look for every track and clip: what Kdenlive did not understand is simply not there. A photograph that says INVALID had no display.
 
-Without `melt`, say that the project was checked only on paper. On the user's own computer, never open Kdenlive on their desktop unless they ask.
+Without `melt` anywhere, say that the project was checked only on paper. On the user's own computer, never open Kdenlive on their desktop unless they ask.
 
-For the MP4: `xvfb-run -a melt NAME.kdenlive -consumer avformat:NAME.mp4 vcodec=libx264 crf=18 preset=veryfast acodec=aac ab=192k`, some two to five times the length of the video. If it takes more than a couple of minutes, run it in the background. Then check the length, the loudness and a few frames of the file itself.
+For the MP4: `python3 scripts/kdenlive.py mp4 FOLDER/NAME.kdenlive`, which puts NAME.mp4 beside the folder, some two to five times the length of the video. If it takes more than a couple of minutes, run it in the background. Then check the length, the loudness and a few frames of the file itself.
 
 ## Delivering
 
