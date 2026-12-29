@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Um video do comeco ao fim, uma etapa por comando:
 
-    python3 -B video.py novo    NOME                        cria roteiros/NOME.py e NOME_falas.py a partir do modelo
+    python3 -B video.py novo    NOME [TEMA]                 cria roteiros/NOME.py e NOME_falas.py a partir do modelo
     python3 -B video.py vozes   NOME [pt] PASTA             grava no Deck so as falas novas ou mudadas, em PASTA/ID.wav
     python3 -B video.py fotos   NOME [pt] FOLHA.png         uma foto de cada parte, para olhar antes de montar
     python3 -B video.py projeto NOME [pt] PASTA PROJETO     o projeto do Kdenlive, em pecas soltas (--so-xml: sem redesenhar os fundos)
@@ -18,11 +18,12 @@ FFMPEG=shlex.split(os.environ.get('VIDEO_FFMPEG','') or shutil.which('ffmpeg') o
 MELT=shlex.split(os.environ.get('VIDEO_MELT','') or shutil.which('melt') or FLAT+'--env=QT_QPA_PLATFORM=offscreen --command=melt org.kde.kdenlive')
 DECK=os.environ.get('DECK_HOST','deck'); SSH=['ssh','-o','BatchMode=yes','-o','ConnectTimeout=10',DECK]
 def corre(*a,**k): return subprocess.run(a,check=True,**k)
-def novo(nome):
+def novo(nome,tema=''):
+    if tema and not any(os.path.exists(d+tema+'.py') for d in (AQUI+'/',AQUI+'/temas/',os.path.join(os.environ.get('VIDEO_TEMAS','.'),''))): sys.exit('Nao ha o tema '+tema+'; os que ha: '+', '.join(sorted(f[:-3] for f in os.listdir(AQUI+'/temas') if f.endswith('.py'))))
     if not re.fullmatch('[a-z][a-z0-9_]*',nome): sys.exit('O nome so pode ter letras minusculas, numeros e _')
     for f in ('.py','_falas.py'):
         if os.path.exists(RO+nome+f): sys.exit('Ja existe '+RO+nome+f)
-        open(RO+nome+f,'w').write(open(RO+'modelo'+f).read().replace('modelo',nome)); print(RO+nome+f)
+        open(RO+nome+f,'w').write(re.sub(r"(?<='VIDEO_TEMA',)'\w+'",lambda m:repr(tema) if tema else m[0],open(RO+'modelo'+f).read().replace('modelo',nome))); print(RO+nome+f)
 def vozes(nome,*a):
     lingua=['pt'] if a[0]=='pt' else []; pasta=os.path.abspath(a[-1]); os.makedirs(pasta,exist_ok=True); g=pasta+'/feitas.json'; feitas=json.load(open(g)) if os.path.exists(g) else {}
     with tempfile.TemporaryDirectory() as t:
@@ -64,7 +65,7 @@ def filme(p,out):
             sys.exit('O melt nao fez '+k[2])
         with ThreadPoolExecutor(N+1) as e: list(e.map(faz,K))
         open(t+'/l.txt','w').write(''.join("file '%d.mp4'\n"%i for i in range(N)))
-        corre(*FFMPEG,'-v','error','-y','-f','concat','-i',t+'/l.txt','-i',t+'/som.wav','-c:v','copy','-c:a','aac','-b:a','256k','-movflags','+faststart',out)
+        corre(*FFMPEG,'-v','error','-y','-f','concat','-i',t+'/l.txt','-i',t+'/som.wav','-c:v','copy','-af','alimiter=limit=.84:level=false','-c:a','aac','-b:a','256k','-movflags','+faststart',out)
     r=subprocess.run([*FFMPEG,'-hide_banner','-nostats','-i',out,'-af','ebur128=framelog=quiet:peak=true','-f','null','-'],capture_output=True,text=True).stderr
     print(out,re.search(r'Duration: ([\d:.]+)',r)[1],re.findall(r'I:\s+(-[\d.]+ LUFS)',r)[-1],'pico',re.findall(r'Peak:\s+(-?[\d.]+ dBFS)',r)[-1],'(projeto: %.2f s)'%(fim/60))
 if __name__=='__main__':

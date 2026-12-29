@@ -1,11 +1,11 @@
-"""O tema dos videos: letras, cores e fundo. Este e o neutro: uma letra de largura fixa do sistema e um fundo de quadrados.
+"""O tema neutro: uma letra de largura fixa do sistema e um fundo de quadrados. Um tema novo pode partir dele, como faz pc2004.py.
 
-Para dar outra cara a uma serie de videos, troque so este arquivo (e fonte.py, a letra dos textos no Kdenlive), mantendo os mesmos nomes:
-small = letra dos textos; big = letra dos cartoes; hud = letra do placar; uni = letra do codigo; code = codigo colorido, com o numero da linha;
-heat = o fundo; skin = as cores da janela; level = em qual das quatro cores o numero do placar cai. Todas medem por s: 8*s e a altura de uma linha.
-VIDEO_FONTE aponta para uma letra (.ttf ou .otf) de largura fixa; sem ela vale a do sistema.
+Todo tema da: small = letra dos textos; big = letra dos cartoes; hud = letra do placar (e swidth, cwidth e hw, a largura de cada uma); uni = letra do codigo; code = codigo
+colorido, com o numero da linha; heat = o fundo; skin = as cores da janela; level = em qual das quatro cores o numero do placar cai. Todas medem por s: 8*s e a altura de uma linha.
+Para o Kdenlive: NOME, PESO, px, sobe e guarda. Se quiser: as cores do comeco de molde.py, MAIUSC=False (textos como foram escritos) e a classe Estilo.
+VIDEO_FONTE aponta para uma letra (.ttf ou .otf) de largura fixa, a do codigo; sem ela vale a do sistema. VIDEO_CODIGO e a pasta dos arquivos de codigo, e VIDEO_LETRAS, a codificacao deles.
 """
-import functools, os, re, sys, unicodedata
+import functools, os, re, shutil, sys, unicodedata
 os.environ.setdefault('QT_QPA_PLATFORM','offscreen')
 from PySide6.QtWidgets import QApplication; app=QApplication.instance() or QApplication([])
 from PySide6.QtGui import *; from PySide6.QtCore import *
@@ -20,9 +20,10 @@ def fonte():
     for n in ('DejaVu Sans Mono','Noto Sans Mono','Liberation Mono','Menlo','Consolas'):
         if n in QFontDatabase.families(): return n
     return QFontDatabase.systemFont(QFontDatabase.FixedFont).family()
-fam=fonte(); Y=(255,225,0); W_=(255,255,255)
+fam=fonte(); texto=fam   # texto: a letra dos textos, que pode ser outra e nao precisa ter largura fixa
+NOME=texto; PESO=700; Y=(255,225,0); W_=(255,255,255)
 @functools.lru_cache(None)
-def letra(px,peso=700): f=QFont(fam); f.setPixelSize(px); f.setWeight(QFont.Weight(peso)); return f
+def letra(px,peso=700,qual=''): f=QFont(qual or texto); f.setPixelSize(px); f.setWeight(QFont.Weight(peso)); return f
 @functools.lru_cache(None)
 def medida(px,peso=700): m=QFontMetricsF(letra(px,peso)); return m.horizontalAdvance('0'),m.ascent(),m.capHeight()
 def escreve(p,x,y,t,px,col,sombra=0):
@@ -30,11 +31,17 @@ def escreve(p,x,y,t,px,col,sombra=0):
     _,_,k=medida(px); p.setRenderHint(QPainter.TextAntialiasing); p.setFont(letra(px)); b=y+k
     if sombra: p.setPen(QColor(0,0,0)); p.drawText(QPointF(x+sombra,b+sombra),t)
     p.setPen(QColor(*col)); p.drawText(QPointF(x,b),t)
-PX=lambda s: 9*s
-def swidth(t,s): return int(len(t.replace('~',''))*medida(PX(s))[0]+.999)
+PX=px=lambda s: 9*s                                         # o tamanho da letra, tambem no Kdenlive
+def sobe(s): _,a,k=medida(px(s)); return round(a-k)         # no Kdenlive, a folga em cima da maiuscula
+def guarda(pasta):
+    f=os.environ.get('VIDEO_FONTE','')
+    if f: shutil.copy2(f,pasta)
+@functools.lru_cache(None)
+def corre(t,px): return QFontMetricsF(letra(px)).horizontalAdvance(t)
+def swidth(t,s): return int(corre(t.replace('~',''),PX(s))+.999)
 def small(p,x,y,t,s=4,col=W_,**k):
     """A letra dos textos. ~entre tils~ muda para amarelo."""
-    for i,r in enumerate(t.split('~')): escreve(p,x,y,r,PX(s),Y if i%2 else col,max(1,s//2)); x+=len(r)*medida(PX(s))[0]
+    for i,r in enumerate(t.split('~')): escreve(p,x,y,r,PX(s),Y if i%2 else col,max(1,s//2)); x+=corre(r,PX(s))
     return x
 def wrap(t,w,s):
     out=['']
@@ -44,7 +51,7 @@ def wrap(t,w,s):
     al=False; fix=[]
     for l in out: l=('~' if al else '')+l; al=bool(l.count('~')%2); fix.append(l+('~' if al else ''))
     return fix
-def cwidth(t,s): return int(len(t)*medida(18*s)[0])
+def cwidth(t,s): return int(corre(t,18*s))
 def big(p,x,y,t,s=4,**k): escreve(p,x,y,t,18*s,W_,s)
 HP=lambda s: 13*s
 def hw(t,s): return int(len(t)*8*s)
@@ -55,7 +62,7 @@ def hud(p,x,y,t,s=4,col=Y,num=W_):
 def largura(c): return 2 if unicodedata.east_asian_width(c) in 'WF' else 1
 def cols(t): return sum(map(largura,t))
 def uni(p,x,y,t,size,col,cell=None):
-    px=int(size*.82); f=letra(px,500); p.setRenderHint(QPainter.TextAntialiasing); p.setFont(f); p.setPen(QColor(*col)); b=y+(size+QFontMetricsF(f).capHeight())/2; c0=0; cw=size//2
+    px=int(size*.82); f=letra(px,500,fam); p.setRenderHint(QPainter.TextAntialiasing); p.setFont(f); p.setPen(QColor(*col)); b=y+(size+QFontMetricsF(f).capHeight())/2; c0=0; cw=size//2
     for c in t: p.drawText(QPointF(x+c0*cw,b),c); c0+=largura(c)
     return x+c0*cw
 def detab(t):
@@ -83,7 +90,7 @@ def code(p,x,y,rows,hot,size=32,lead=44,T=THEME,gut=(110,120,170),hl=(255,225,0)
     for n,l in rows:
         on=n==hot; Y0=y+(lead-size)//2; t=str(n)
         if on: p.fillRect(x,y,w,lead,QColor(*rowbg))
-        uni(p,x+dx-32-len(t)*size//2,Y0,t,size,(255,225,0) if on else gut); X=x+dx; tk=tokens(l,T); com=tk and tk[-1][1]==T['com']
+        uni(p,x+dx-32-len(t)*size//2,Y0,t,size,hl if on else gut); X=x+dx; tk=tokens(l,T); com=tk and tk[-1][1]==T['com']
         for i,(t,c) in enumerate(tk):
             if on and t.strip() and (i==len(tk)-1 if com else True):
                 v=len(t)-len(t.lstrip()); p.fillRect(X-(8 if com else 0),y+2,cols(t)*size//2+(16 if com else 0),lead-4,QColor(*hl)); c=hltext

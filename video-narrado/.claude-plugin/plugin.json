@@ -1,0 +1,10 @@
+{
+  "name": "video-narrado",
+  "description": "Make narrated videos about games, software, code or any subject, each in the visual style of its own subject, from a script written as data to a layered Kdenlive project and an MP4, in one or two languages.",
+  "version": "2.0.0",
+  "author": {
+    "name": "Augusto Marques"
+  },
+  "license": "MIT",
+  "homepage": "https://github.com/augustofmarques/agent-skills/tree/main/video-narrado"
+}
