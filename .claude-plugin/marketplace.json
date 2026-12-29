@@ -35,6 +35,16 @@
       "source": "./kdenlive-em-camadas",
       "category": "media",
       "homepage": "https://github.com/augustofmarques/agent-skills/tree/main/kdenlive-em-camadas"
+    },
+    {
+      "name": "video-de-codigo",
+      "description": "Make narrated videos about source code in one reusable style, from a script written as data to a layered Kdenlive project and an MP4, in one or two languages.",
+      "author": {
+        "name": "Augusto Marques"
+      },
+      "source": "./video-de-codigo",
+      "category": "media",
+      "homepage": "https://github.com/augustofmarques/agent-skills/tree/main/video-de-codigo"
     }
   ]
 }

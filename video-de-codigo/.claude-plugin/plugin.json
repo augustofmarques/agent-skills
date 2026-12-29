@@ -1,0 +1,10 @@
+{
+  "name": "video-de-codigo",
+  "description": "Make narrated videos about source code in one reusable style, from a script written as data to a layered Kdenlive project and an MP4, in one or two languages.",
+  "version": "1.0.0",
+  "author": {
+    "name": "Augusto Marques"
+  },
+  "license": "MIT",
+  "homepage": "https://github.com/augustofmarques/agent-skills/tree/main/video-de-codigo"
+}
