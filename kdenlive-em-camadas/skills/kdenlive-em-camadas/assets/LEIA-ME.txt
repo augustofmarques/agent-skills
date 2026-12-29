@@ -1,0 +1,19 @@
+{NOME DO VÍDEO}, em partes soltas, para o Kdenlive
+
+ANTES DE ABRIR
+Instale a letra: dois cliques no arquivo da pasta "fonte" e "Instalar". Sem ela os textos aparecem com outra letra e fora do lugar.
+Deixe esta pasta inteira junta: o projeto procura as cenas, vozes e músicas aqui dentro.
+
+AS TRILHAS, DE CIMA PARA BAIXO
+{Trilha}    {o que tem nela, e o que dá para fazer com ela}
+
+O QUE FAZER
+Mudar um texto: dois cliques no clipe dele.
+Mudar a duração de uma parte: puxe a ponta do clipe, pela metade de cima. Mude os clipes dela em todas as trilhas.
+Sem voz: desligue a trilha da voz no alto-falante dela. Sua voz no lugar: apague um clipe dela e ponha o seu ali.
+Trocar a música: apague o clipe da trilha da música e arraste a sua.
+Fazer o vídeo: Projeto, Renderizar, MP4.
+Os marcadores em cima da linha do tempo dizem onde começa cada parte.
+
+O QUE NÃO SE MUDA AQUI
+{o que já é vídeo ou imagem pronta}

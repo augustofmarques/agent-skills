@@ -1,0 +1,10 @@
+{
+  "name": "kdenlive-em-camadas",
+  "description": "Make a video as a Kdenlive project in loose, editable layers (named tracks, titles whose words can still be changed, fades, guides), plus a finished MP4 when wanted.",
+  "version": "1.0.0",
+  "author": {
+    "name": "Augusto Marques"
+  },
+  "license": "MIT",
+  "homepage": "https://github.com/augustofmarques/agent-skills/tree/main/kdenlive-em-camadas"
+}

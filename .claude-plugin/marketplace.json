@@ -25,6 +25,16 @@
       "source": "./gnome-hig",
       "category": "design",
       "homepage": "https://github.com/augustofmarques/agent-skills/tree/main/gnome-hig"
+    },
+    {
+      "name": "kdenlive-em-camadas",
+      "description": "Make a video as a Kdenlive project in loose, editable layers (named tracks, titles whose words can still be changed, fades, guides), plus a finished MP4 when wanted.",
+      "author": {
+        "name": "Augusto Marques"
+      },
+      "source": "./kdenlive-em-camadas",
+      "category": "media",
+      "homepage": "https://github.com/augustofmarques/agent-skills/tree/main/kdenlive-em-camadas"
     }
   ]
 }
