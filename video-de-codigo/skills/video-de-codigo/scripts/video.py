@@ -54,9 +54,9 @@ def confere(p,pasta):
     falta+=['sem foto: quadro %d'%n for (n,_),r in zip(Q,R) if r is None]
     print('\n'.join(falta) or 'nada falta'); print('%d partes, %.1f s; fotos em %s'%(len(G),fim/60,pasta)); return 1 if falta else 0
 def filme(p,out):
-    p=os.path.abspath(p); out=os.path.abspath(out); _,fim=guias(p); N=6
+    p=os.path.abspath(p); out=os.path.abspath(out); _,fim=guias(p); N=max(2,min(8,(os.cpu_count() or 2)*2//3))
     with tempfile.TemporaryDirectory(prefix='filme-') as t:
-        K=[(fim*i//N,fim*(i+1)//N-1,'%s/%d.mp4'%(t,i),['vcodec=libx264','crf=17','preset=veryfast','threads=2','an=1']) for i in range(N)]+[(0,fim-1,t+'/som.wav',['vn=1','acodec=pcm_s16le','ar=48000','ac=2'])]
+        K=[(fim*i//N,fim*(i+1)//N-1,'%s/%d.mp4'%(t,i),['vcodec=libx264','crf=17','preset=veryfast','threads=2','an=1','audio_off=1']) for i in range(N)]+[(0,fim-1,t+'/som.wav',['vn=1','video_off=1','acodec=pcm_s16le','ar=48000','ac=2'])]
         def faz(k):
             for _ in range(2):   # as vezes o melt trava ao fechar
                 subprocess.run([*MELT,os.path.basename(p),'in=%d'%k[0],'out=%d'%k[1],'-consumer','avformat:'+k[2],*k[3],'real_time=-1'],cwd=os.path.dirname(p),capture_output=True)
