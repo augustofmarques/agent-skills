@@ -416,7 +416,7 @@ def main(m):
     v=sys.argv[1:]
     if not v: sys.exit(__doc__)
     if v[0]=='--som': return som(m,v[1])
-    if v[0]=='--projeto': sys.modules.setdefault('molde',sys.modules[__name__]); import projeto; return projeto.escreve(m,v[1],v[2],'--so-xml' in v)
+    if v[0]=='--projeto': sys.modules.setdefault('molde',sys.modules[__name__]); import projeto; return projeto.escreve(m,v[1],v[2],'--so-xml' in v,int(v[v.index('--desde')+1]) if '--desde' in v else 0)
     if v[0]=='--foto' and v[2:]==['todas']: v[2:]=['%d:%.2f'%(i,q['dur']*.72) for i,q in enumerate(m.P)]
     if v[0]=='--foto': return folha([m.draw(int((m.P[int(x.split(':')[0])]['at']+float(x.split(':')[1]))*FPS)+1) for x in v[2:]],v[1])
     a,b=(int(float(x)*FPS) for x in v[1:3]) if len(v)>2 else (0,int(m.end*FPS)); N=max(1,min(8,(os.cpu_count() or 2)-1)); out=os.path.abspath(v[0])

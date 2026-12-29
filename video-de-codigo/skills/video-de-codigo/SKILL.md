@@ -32,7 +32,7 @@ Then set the look once, for the whole series, and have the user approve it from 
 | 7. MP4, from the project itself | `V filme PROJECT.kdenlive OUT.mp4` | **the user watches** |
 
 Lengths come out of the recorded voices, so after a line changes run 4 and 5 again; step 4 records only what changed. In step 5, `--so-xml` redoes
-titles, sound and timing without drawing the backgrounds again: use it only if no part changed its length or its drawing.
+titles, sound and timing without drawing the backgrounds again: use it only if no part changed its length or its drawing. `--desde N` draws again from part N on.
 Each text is written once in both languages, `L(english, portuguese)`; finish one language before starting the other.
 
 `vozes` runs Kokoro in a container on another computer over ssh (`DECK_HOST`; see the start of `vozes.py`), so that the user's own stays free.

@@ -4,7 +4,7 @@
 
 Na PASTA ja devem estar o jogo e as musicas que o roteiro usa. O programa escreve nela, sem tocar no resto:
     NOME.kdenlive   fundo/NOME/ (um video por parte, sem o jogo nem as traducoes)   vozes/NOME/ (uma por frase)   sons/NOME/   fonte/ (a letra dos textos)
---so-xml refaz so o projeto, sem desenhar os fundos outra vez.
+--so-xml refaz so o projeto, sem desenhar os fundos outra vez; --desde N desenha so da parte N em diante.
 Faixas, de cima para baixo: Canal, Contexto, Texto, Destaques, Jogo, Fundo; Voz, Musica, Sons.
 """
 import functools, os, re, shutil, subprocess, sys, unicodedata
@@ -22,14 +22,14 @@ def ffmpeg(*a): subprocess.run([*FFMPEG,'-v','error','-y',*a],check=True)
 @functools.lru_cache(None)
 def quadros(f):
     h,m,s=re.search(r'Duration: (\d+):(\d+):([\d.]+)',subprocess.run([*FFMPEG,'-hide_banner','-i',f],capture_output=True,text=True).stderr).groups(); return int((int(h)*3600+int(m)*60+float(s))*FPS+.01)
-def fundos(m,pasta,N):
+def fundos(m,pasta,N,de=0):
     """Um video por parte. As partes sao cortadas em pedacos iguais, um processo por pedaco."""
     T=[]
-    for q in m.P:
+    for q in m.P[de:]:
         a=round(q['at']*FPS); b=round((q['at']+q['dur'])*FPS)+SOBRA; k=max(1,-(-(b-a)//420)); T+=[(q['i'],j,k,a+(b-a)*j//k,a+(b-a)*(j+1)//k) for j in range(k)]
     T.sort(key=lambda t:t[3]-t[4]); vivos=set()
-    for q in m.P:
-        if q.get('clip'): m.photo(q['clip'],1)
+    for i in {j for q in m.P[de:] for j in (q['i'],max(0,q['i']-1))}:
+        if m.P[i].get('clip'): m.photo(m.P[i]['clip'],1)
     def espera():
         p,e=os.wait(); vivos.discard(p)
         if e: sys.exit('Um dos fundos falhou')
@@ -42,14 +42,14 @@ def fundos(m,pasta,N):
             os._exit(1 if r else 0)
         vivos.add(p)
     while vivos: espera()
-    for q in m.P:
+    for q in m.P[de:]:
         i=q['i']; k=max(t[2] for t in T if t[0]==i); open(M.TMP+'/l%d.txt'%i,'w').write(''.join("file 'f%d-%d.mp4'\n"%(i,j) for j in range(k))); ffmpeg('-f','concat','-i',M.TMP+'/l%d.txt'%i,'-c','copy','%s/%s.mp4'%(pasta,q['peca']))
-def escreve(m,casa,proj,so_xml=False):
+def escreve(m,casa,proj,so_xml=False,de=0):
     m.camadas=1; L=os.path.realpath(casa)+'/'; F,V,O=('%s/%s/'%(d,proj) for d in ('fundo','vozes','sons'))
     for d in (F,V,O,'fonte/'): os.makedirs(L+d,exist_ok=True)
     fr=lambda t: round(t*FPS)
     for q in m.P: q['peca']='%02d-%s'%(q['i'],nome(q.get('voz') or q.get('nome') or q['kind']))
-    if not so_xml: fundos(m,L+F,max(1,min(8,(os.cpu_count() or 2)-1)))
+    if not so_xml: fundos(m,L+F,max(1,min(8,(os.cpu_count() or 2)-1)),de)
     fonte.guarda(L+'fonte/'); c=txt(m.canal,3,(172,206,255)); im=paper(c.width(),c.height()); p=QPainter(im); p.drawImage(0,0,c); p.end(); im.save(L+F+'canal.png')
     P=Project(L,sound=['Sons','Música','Voz'],image=['Fundo','Jogo','Destaques','Texto','Contexto','Canal'],fps=FPS); fim=fr(m.end)
     def som_(pasta,f,bin):
@@ -66,7 +66,7 @@ def escreve(m,casa,proj,so_xml=False):
         ini=m.desde.get(q['clip'],0)+q.get('ini',0); abre=0 if v and v['kind']=='cena' else 12; nm='%02d %s'%(q['i'],q['said'].capitalize()[:30])
         if not g: pass
         elif q.get('parado'):
-            ffmpeg('-i',L+g,'-vf',r'select=eq(n\,%d)'%ini,'-frames:v','1',L+F+q['peca']+'.png'); P.put('Jogo',a,b-a,P.media(F+q['peca']+'.png','Fundos'),box=anda(1236,540,640,448))
+            ffmpeg('-i',L+g,'-vf',r'select=eq(n\,%d)'%(ini+6),'-frames:v','1',L+F+q['peca']+'.png'); P.put('Jogo',a,b-a,P.media(F+q['peca']+'.png','Fundos'),box=anda(1236,540,640,448))
         else: P.put('Jogo',a,b-a,P.media(g,'Jogo',kind='video',length=quadros(L+g)),ini,box=anda(1236,540,640,448),fade_in=abre)
         for d in q.get('destaque',()): P.put('Destaques',a,b-a,P.media(d['f'],'Destaques',kind='video',length=quadros(L+d['f'])),d.get('de',0),box=(1236,540,640,448),fade_in=abre)
         t=a+fr(q['fala']); z=q.get('s',5); passo=0 if q.get('ritmo',34)>100 else max(1,round(FPS/q.get('ritmo',34))); cor=(172,206,255) if q['san']>30 else (255,206,172); w=t+fr(q.get('depois',1.1)); W=wrap(q['why'],868,3)
